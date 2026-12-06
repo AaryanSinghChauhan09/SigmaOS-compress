@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# sigmaos-compress — single-file compression helper for SigmaOS.
+# Format detection + compress/decompress via gzip/xz/zstd/bzip2/lz4.
+# Inspired by the `compress`/`uncompress` tradition and GNOME Files.
+#
+# Commands:
+#   sigmaos-compress file [file...]   Compress each file in place -> .gz
+#   sigmaos-compress -d file[.ext]    Decompress (format auto-detected)
+#   sigmaos-compress -k file          Keep original (default removes it)
+#   sigmaos-compress -c FORMAT file   Force format: gz|xz|zst|bz2|lz4
+#   sigmaos-compress list file        Show detected format of an archive
+#   -h, --help                        Show this help
+#
+# Exit code: 0 ok, 1 usage, 2 tool missing.
+
+set -u
+PROG="sigmaos-compress"
+KEEP=0; FORCE=""
+
+usage() {
+    cat <<EOF
+Usage: $PROG [options] <command|file> [files...]
+
+  file...              Compress files (default format: .gz)
+  -d, --decompress F   Decompress F (format auto-detected from magic/ext)
+  -k, --keep           Keep the original file after compress/decompress
+  -c, --codec FMT      Force codec: gz|xz|zst|bz2|lz4
+  list FILE            Print detected compression format
+  -h, --help           Show this help
+
+Decompress shortcuts: $PROG -d archive.tar.gz also strips known
+compound extensions (.tar.gz -> .tar).
+EOF
+}
+
+detect() {
+    local f="$1" magic
+    magic=$(head -c4 "$f" 2>/dev/null | od -An -tx1 | tr -d ' \n')
+    case "$magic" in
+        1f8b*)      echo gz ;;
+        fd377a58*) echo xz ;;
+        04224d18*) echo lz4 ;;
+        *)
+            case "$f" in
+                *.zst) echo zst ;;
+                *.bz2) echo bz2 ;;
+                *.Z|*.gz) echo gz ;;
+                *.xz)  echo xz ;;
+                *.lz4) echo lz4 ;;
+                *) echo unknown ;;
+            esac ;;
+    esac
+}
+
+codec_tool() {
+    case "$1" in
+        gz)  command -v gzip >/dev/null && echo gzip ;;
+        xz)  command -v xz >/dev/null && echo xz ;;
+        zst) command -v zstd >/dev/null && echo "zstd -d" ;;
+        bz2) command -v bzip2 >/dev/null && echo bzip2 ;;
+        lz4) command -v lz4 >/dev/null && echo lz4 ;;
+    esac
+}
+
+compress_one() {
+    local f="$1" fmt="${FORCE:-gz}" tool
+    [[ -f "$f" ]] || { echo "$PROG: not a file: $f" >&2; return 1; }
+    tool=$(codec_tool "$fmt")
+    [[ -z "$tool" ]] && { echo "$PROG: no tool for format $fmt" >&2; return 2; }
+    local out="$f.$fmt"
+    case "$fmt" in
+        zst) zstd -q -f -o "$out" "$f" ;;
+        *)   $tool -f "$f" && [[ -f "$f.$fmt" ]] && out="$f.$fmt" || out="$f" ;;
+    esac
+    [[ -f "$out" ]] || { echo "$PROG: compression failed for $f" >&2; return 1; }
+    [[ $KEEP -eq 0 ]] && rm -f "$f"
+    echo "$f -> $out"
+}
+
+decompress_one() {
+    local f="${1%.*}" fmt tool
+    [[ -f "$1" ]] || { echo "$PROG: not a file: $1" >&2; return 1; }
+    fmt=$(detect "$1")
+    [[ "$fmt" == unknown ]] && { echo "$PROG: unknown format: $1" >&2; return 1; }
+    tool=$(codec_tool "$fmt")
+    [[ -z "$tool" ]] && { echo "$PROG: no tool for format $fmt" >&2; return 2; }
+    case "$fmt" in
+        gz)  local out="${1%.gz}"; gzip -d -c "$1" > "$out" ;;
+        xz)  local out="${1%.xz}"; xz -d -c "$1" > "$out" ;;
+        zst) local out="${1%.zst}"; zstd -d -c "$1" > "$out" ;;
+        bz2) local out="${1%.bz2}"; bzip2 -d -c "$1" > "$out" ;;
+        lz4) local out="${1%.lz4}"; lz4 -d -c "$1" > "$out" ;;
+    esac
+    [[ $KEEP -eq 0 ]] && rm -f "$1"
+    echo "$1 -> ${1%.*}"
+}
+
+ARGS=(); DECOMP=0
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -d|--decompress) DECOMP=1; shift ;;
+        -k|--keep)       KEEP=1; shift ;;
+        -c|--codec)      FORCE="$2"; shift 2 ;;
+        list)            f="$2"; echo "$(basename "$f"): $(detect "$f")"; exit 0 ;;
+        -h|--help)       usage; exit 0 ;;
+        *)               ARGS+=("$1"); shift ;;
+    esac
+done
+set -- "${ARGS[@]:-}"
+[[ $# -eq 0 ]] && { usage; exit 1; }
+rc=0
+for f in "$@"; do
+    if [[ $DECOMP -eq 1 ]]; then decompress_one "$f" || rc=1
+    else compress_one "$f" || rc=1; fi
+done
+exit $rc
