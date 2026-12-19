@@ -1,6 +1,6 @@
 ---
 name: sigmaos-compress-maintenance
-description: Maintain SigmaOS-compress (sigmaos): Single-file compression — gz/xz/zst/bz2/lz4 compress/decompress with magic detection.
+description: "Maintain SigmaOS-compress (sigmaos): Single-file compression — gz/xz/zst/bz2/lz4 compress/decompress with magic detection."
 ---
 
 # SigmaOS-compress Maintenance & Parity Skill
