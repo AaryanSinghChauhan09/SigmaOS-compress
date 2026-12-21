@@ -3,7 +3,7 @@ name = "sigmaos-compress"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS component: SigmaOS-compress"
+description = "Single-file compression â gz/xz/zst/bz2/lz4 compress/decompress with magic detection."
 [[bin]]
 name = "sigmaos-compress"
 path = "src/main.rs"
