@@ -4,7 +4,7 @@ Single-file compression — gz/xz/zst/bz2/lz4 compress/decompress with magic det
 
 ## Overview
 
-`SigmaOS-compress` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-compress` — Single-file compression — gz/xz/zst/bz2/lz4 compress/decompress with magic detection. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
