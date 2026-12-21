@@ -1,6 +1,11 @@
 # Changelog
 
-## [0.1.0] - 2026-12-06
+## Unreleased
 
 ### Added
-- Initial SigmaOS compress component
+
+- initial compress component (2026-12-06, `f422702`)
+
+### Fixed
+
+- guard unbound args in list/-c codec parsing (2026-12-06, `37ce052`)
