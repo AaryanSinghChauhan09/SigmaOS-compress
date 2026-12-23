@@ -3,7 +3,7 @@
 # ---
 
 [component]
-name = "sigmaos-compress"
+name = "SigmaOS-compress"
 kind = "system_tool"
 version = "0.1.0"
 format = "bash"
