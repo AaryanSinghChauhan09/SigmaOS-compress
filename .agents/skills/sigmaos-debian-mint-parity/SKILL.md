@@ -1,6 +1,6 @@
 ---
 name: sigmaos-debian-mint-parity
-description: Debian trixie and Linux Mint parity rules for SigmaOS-compress (sigmaos, Rust).
+description: Debian trixie and Linux Mint parity rules for SigmaOS-compress (sigmaos, Shell).
 ---
 
 # SigmaOS-compress — Debian & Linux Mint Parity Skill
