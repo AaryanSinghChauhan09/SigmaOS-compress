@@ -2,8 +2,8 @@
 
 - **Description:** Single-file compression — gz/xz/zst/bz2/lz4 compress/decompress with magic detection.
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-compress`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-compress`
 - **Tests:** `tests/` present
 - **Provides:** `file_compression`
 
@@ -30,10 +30,6 @@ bash -n clean; gz roundtrip verified
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-compress --help
 ```
 
@@ -45,7 +41,8 @@ bash -n clean; gz roundtrip verified
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-compress
+./sigmaos-compress
 ```
 
 ## Agent notes
