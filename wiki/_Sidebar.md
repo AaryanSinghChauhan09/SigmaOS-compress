@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [compress_Wiki](compress_Wiki.md) — SigmaOS-compress Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-compress — Development Plan
 
 ## Fleet
 
